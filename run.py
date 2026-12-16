@@ -1,5 +1,3 @@
-"""Обучение контекстного классификатора, проверка на val и запись answer.csv."""
-
 import argparse
 import hashlib
 from dataclasses import replace
@@ -14,7 +12,6 @@ from scoring import calibrate, counts, predict_all
 
 
 def baseline(chats, scores):
-    """Отдельный подбор порога на val для модели без RuBERT."""
     output = [NONE] * len(chats)
     for category in VERTICALS:
         ids = [i for i, c in enumerate(chats) if c.vertical == category]
@@ -48,7 +45,9 @@ def report(label, chats, predicted):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Обучение контекстного классификатора, проверка на val и запись answer.csv."
+    )
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output", type=Path, default=Path("answer.csv"))
     parser.add_argument("--automatic", action="store_true", help="Пропустить журнал проверки")

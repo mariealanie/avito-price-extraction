@@ -1,5 +1,3 @@
-"""Чтение диалогов, границы реплик и запись результата."""
-
 import csv
 import hashlib
 import json
@@ -50,7 +48,6 @@ def read_chats(path: Path, *, labeled: bool) -> list[Chat]:
             raise ValueError(f"{path.name}: проверьте заголовок CSV")
         for i, row in enumerate(rows, 1):
             cid, category = row["chat_id"], row["vertical"]
-            # В train встречаются повторные оценки одного диалога.
             if not cid or (not labeled and cid in seen) or category not in VERTICALS:
                 raise ValueError(f"{path.name}: неверный ID или категория в записи {i}")
             seen.add(cid)
@@ -69,7 +66,6 @@ def read_chats(path: Path, *, labeled: bool) -> list[Chat]:
 
 
 def fingerprint(chats):
-    """Защита от применения координат к другому набору или порядку строк."""
     digest = hashlib.sha256()
     for c in chats:
         record = [c.chat_id, c.vertical, c.messages, c.target]

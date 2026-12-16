@@ -1,5 +1,3 @@
-"""Промежуточные оценки RuBERT и отдельный журнал проверки спорных случаев."""
-
 import csv
 from pathlib import Path
 
@@ -68,7 +66,6 @@ def load_scores(splits, path=ARTIFACTS / "qa_scores.npz"):
 
 
 def apply_review(chats, predictions):
-    # Координаты относятся только к исходному test.csv. Нумерация с нуля.
     with np.load(ARTIFACTS / "qa_scores.npz", allow_pickle=False) as data:
         verify(data, "test", chats)
     result = predictions.copy()

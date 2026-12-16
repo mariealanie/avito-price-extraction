@@ -1,5 +1,3 @@
-"""Дообучение RuBERT на границах цены. Для обычной сборки повторять его не нужно."""
-
 import argparse
 import math
 import os
@@ -56,7 +54,7 @@ def labels(offsets, mask, gold):
         right = next((i for i, (a, b) in enumerate(offsets) if a < end <= b), None)
         if left is not None and right is not None and mask[left] and mask[right]:
             return left, right
-    return 0, 0  # CLS соответствует отсутствию цены в этом окне.
+    return 0, 0
 
 
 class Windows:
@@ -146,7 +144,6 @@ def train(splits, device, seed=42, batch=24):
     evaluate = {name: Windows(splits[name], tokenizer) for name in ("val", "test")}
     loader = DataLoader(train_ds, batch_size=batch, shuffle=True, collate_fn=collate)
     opt = torch.optim.AdamW(model.parameters(), lr=8e-5, weight_decay=0.01)
-    # Расписание на четыре эпохи. Нужны промежуточные состояния после второй и третьей.
     total, step = len(loader) * 4, 0
     scores = {"val": {}, "test": {}}
     for epoch in range(1, max(EPOCHS) + 1):
@@ -173,7 +170,6 @@ def train(splits, device, seed=42, batch=24):
             losses.append(loss.detach().item())
         print(f"Эпоха {epoch}, средняя ошибка {np.mean(losses):.4f}", flush=True)
         if epoch in EPOCHS:
-            # Инференс на test не должен менять порядок обучающих батчей.
             with torch.random.fork_rng(devices=[]):
                 scores["test"][epoch] = infer(model, evaluate["test"], device)
         val = infer(model, evaluate["val"], device)
@@ -183,7 +179,9 @@ def train(splits, device, seed=42, batch=24):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Дообучение RuBERT на границах цены. Для обычной сборки повторять его не нужно."
+    )
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output", type=Path, default=Path("output/qa_scores.npz"))
     parser.add_argument("--device", choices=("cpu", "cuda", "mps"), default="cpu")

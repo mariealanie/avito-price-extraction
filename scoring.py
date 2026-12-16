@@ -1,5 +1,3 @@
-"""Выбор цены и настройка порогов точного совпадения на val."""
-
 import math
 import re
 from dataclasses import dataclass
@@ -8,7 +6,6 @@ import numpy as np
 
 from chats import NONE, VERTICALS
 
-# Отдельные обозначения и сокращения, слитные с числом.
 WORDS = re.compile(
     r"\d|[\s\xa0.,’\x27/₽$€+\-–—:*=]|\b(?:рублей|рубль|рубля|рубле|руб|рэ|р|"
     r"тысяч|тысячи|тысяча|тысяче|тысч|тыс|тыщ|тыщи|тыч|тым|тыр|тис|тисич|"
@@ -37,7 +34,6 @@ def valid(text):
 
 
 def amount(text):
-    """Число для сравнения и признак указанной единицы. Исходная строка не меняется."""
     match = re.fullmatch(r"([0-9][0-9\s.,\x27’]*)\s*([^0-9]*)", text)
     if not match or "$" in text or "€" in text:
         return None
@@ -87,7 +83,6 @@ class Candidates:
         self.features = {
             s: (a.get(s, -15) / 3, logit(b.get(s, 0.005))) for s in sorted(a.keys() | b.keys())
         }
-        # Для повышения ставки нужно согласие обеих моделей по исходному фрагменту.
         self.amounts = {}
         for s in self.features:
             if qa.get(s, -30) >= 1 and lexical.get(s, 0) >= 0.15:
@@ -114,7 +109,6 @@ def largest(choices, scores):
     values = {s: v for s, (v, _) in choices.items()}
     explicit = [v for v, known in choices.values() if known]
     if explicit:
-        # В одном торге полную сумму могут повторить без обозначения тысяч.
         ref = math.exp(sum(math.log(x) for x in explicit) / len(explicit))
         for s, (v, known) in choices.items():
             if not known:
@@ -140,7 +134,6 @@ def counts(truth, predicted):
 
 
 def fit_epoch(epoch, examples, truth):
-    # Сначала калибруем отказ от ответа, затем сравниваем близкие ставки.
     ts = np.arange(-4, 4.01, 0.125)
     positive = sum(y != NONE for y in truth)
     best = -1

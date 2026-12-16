@@ -1,5 +1,3 @@
-"""Кандидаты из реплик покупателя и логистическая регрессия для их контекста."""
-
 import math
 import re
 
@@ -150,8 +148,6 @@ def features(chats, pattern):
 
 
 class TextFeatures:
-    """Выбор столбцов до нормировки TF-IDF."""
-
     def __init__(self, analyzer, ngrams, limit):
         self.counter = CountVectorizer(
             analyzer=analyzer, ngram_range=ngrams, min_df=3, dtype=np.float32
@@ -161,7 +157,6 @@ class TextFeatures:
 
     def fit_transform(self, samples, mask=None):
         matrix = self.counter.fit_transform(samples)
-        # При равной частоте на границе словаря порядок argsort зависит от процессора.
         if mask is None:
             frequency = np.asarray(matrix.sum(axis=0)).ravel()
             mask = np.zeros(len(frequency), dtype=bool)
